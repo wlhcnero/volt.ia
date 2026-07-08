@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<template id="__bundler_thumbnail" data-bg-color="#050506">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#050506"></rect>
+    <text x="600" y="415" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="150" font-weight="900" font-style="italic" fill="#F2F2F3">VOLT<tspan fill="#C8FF3B">.</tspan></text>
+    <rect x="450" y="490" width="300" height="6" rx="3" fill="#C8FF3B"></rect>
+  </svg>
+</template>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&amp;display=swap">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#050506;-webkit-font-smoothing:antialiased}
+    a{color:#C8FF3B}
+    a:hover{color:#DDFF7A}
+    ::-webkit-scrollbar{width:0;height:0}
+    input::placeholder{color:#55555C}
+    @keyframes vrot{to{transform:rotate(360deg)}}
+    @keyframes vpulse{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  </style>
+</helmet>
+
+<div style="--ac:{{ accent }};min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px 0;background-color:#050506;background-image:radial-gradient(640px 480px at 50% 42%, color-mix(in oklab, var(--ac,#C8FF3B) 6%, transparent), transparent 72%);font-family:'Barlow',sans-serif">
+
+<x-import component-from-global-scope="DeviceOrFull" from="./volt-device.jsx" dark="{{ true }}" hint-size="402,874">
+<div data-screen-label="App VOLT" style="position:relative;height:100%;background:#0A0A0B;color:#F2F2F3;font-family:'Barlow',sans-serif;overflow:hidden">
+
+  <!-- ══════════ ONBOARDING ══════════ -->
+  <sc-if value="{{ isOnboarding }}" hint-placeholder-val="{{ true }}">
+    <div data-screen-label="Onboarding" style="position:absolute;inset:0;display:flex;flex-direction:column;padding:72px 22px 26px;opacity:{{ screenOp }};transition:opacity .25s ease">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:24px;letter-spacing:1px">VOLT<span style="color:var(--ac,#C8FF3B)">.</span></div>
+        <div style="border:1px solid color-mix(in oklab, var(--ac,#C8FF3B) 45%, transparent);color:var(--ac,#C8FF3B);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:11px;letter-spacing:1.4px;padding:5px 10px;border-radius:999px">COACH IA · 5 €/MOIS</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:26px">
+        <sc-if value="{{ obCanBack }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ obBack }}" style="width:30px;height:30px;border-radius:50%;border:1px solid #2A2A2F;background:transparent;color:#9A9AA2;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+        </sc-if>
+        <div style="flex:1;display:flex;gap:6px">
+          <sc-for list="{{ obSegs }}" as="sg" hint-placeholder-count="3">
+            <div style="flex:1;height:3px;border-radius:99px;background:{{ sg.bg }};transition:background .3s"></div>
+          </sc-for>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:1px;color:#6E6E76">{{ obStepLabel }}</div>
+      </div>
+
+      <sc-if value="{{ ob1 }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;flex:1">
+          <div style="margin-top:32px">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:var(--ac,#C8FF3B)">PROFIL</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38px;line-height:1.02;text-transform:uppercase;margin-top:6px">Parle-nous<br>de toi</div>
+            <div style="font-size:14.5px;color:#8E8E96;margin-top:10px;line-height:1.5">Ton coach calcule tes besoins caloriques à partir de ton profil.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:28px">
+            <div style="display:flex;align-items:center;background:#141416;border:1px solid #222226;border-radius:18px;padding:14px 14px 14px 20px">
+              <div style="flex:1;font-size:15px;font-weight:500;color:#C9C9CE">Poids</div>
+              <button onClick="{{ decPoids }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #2E2E33;background:transparent;color:#F2F2F3;font-size:20px;cursor:pointer;padding:0" style-active="transform:scale(.92)">−</button>
+              <div style="width:92px;text-align:center"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:38px">{{ poids }}</span><span style="font-size:13px;color:#6E6E76"> kg</span></div>
+              <button onClick="{{ incPoids }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #2E2E33;background:transparent;color:#F2F2F3;font-size:20px;cursor:pointer;padding:0" style-active="transform:scale(.92)">+</button>
+            </div>
+            <div style="display:flex;align-items:center;background:#141416;border:1px solid #222226;border-radius:18px;padding:14px 14px 14px 20px">
+              <div style="flex:1;font-size:15px;font-weight:500;color:#C9C9CE">Taille</div>
+              <button onClick="{{ decTaille }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #2E2E33;background:transparent;color:#F2F2F3;font-size:20px;cursor:pointer;padding:0" style-active="transform:scale(.92)">−</button>
+              <div style="width:92px;text-align:center"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:38px">{{ taille }}</span><span style="font-size:13px;color:#6E6E76"> cm</span></div>
+              <button onClick="{{ incTaille }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #2E2E33;background:transparent;color:#F2F2F3;font-size:20px;cursor:pointer;padding:0" style-active="transform:scale(.92)">+</button>
+            </div>
+            <div style="display:flex;align-items:center;background:#141416;border:1px solid #222226;border-radius:18px;padding:14px 14px 14px 20px">
+              <div style="flex:1;font-size:15px;font-weight:500;color:#C9C9CE">Âge</div>
+              <button onClick="{{ decAge }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #2E2E33;background:transparent;color:#F2F2F3;font-size:20px;cursor:pointer;padding:0" style-active="transform:scale(.92)">−</button>
+              <div style="width:92px;text-align:center"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:38px">{{ age }}</span><span style="font-size:13px;color:#6E6E76"> ans</span></div>
+              <button onClick="{{ incAge }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #2E2E33;background:transparent;color:#F2F2F3;font-size:20px;cursor:pointer;padding:0" style-active="transform:scale(.92)">+</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ ob2 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;flex:1">
+          <div style="margin-top:32px">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:var(--ac,#C8FF3B)">OBJECTIF</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38px;line-height:1.02;text-transform:uppercase;margin-top:6px">Ton objectif</div>
+            <div style="font-size:14.5px;color:#8E8E96;margin-top:10px;line-height:1.5">Le plan s'ajuste chaque semaine selon tes progrès réels.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:28px">
+            <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
+              <button onClick="{{ g.pick }}" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:{{ g.bg }};border:1px solid {{ g.bd }};border-radius:18px;padding:17px 18px;cursor:pointer;transition:border-color .2s, background .2s">
+                <div style="flex:1">
+                  <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;letter-spacing:.5px;text-transform:uppercase;color:#F2F2F3">{{ g.title }}</div>
+                  <div style="font-size:13.5px;color:#8E8E96;margin-top:3px">{{ g.sub }}</div>
+                </div>
+                <div style="width:22px;height:22px;border-radius:50%;border:2px solid {{ g.dotBd }};display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:border-color .2s">
+                  <div style="width:10px;height:10px;border-radius:50%;background:{{ g.dotIn }};transition:background .2s"></div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ ob3 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;flex:1">
+          <div style="margin-top:32px">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:var(--ac,#C8FF3B)">ACTIVITÉ</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38px;line-height:1.02;text-transform:uppercase;margin-top:6px">Ton niveau</div>
+            <div style="font-size:14.5px;color:#8E8E96;margin-top:10px;line-height:1.5">Pour calibrer tes calories et ton volume d'entraînement.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:28px">
+            <sc-for list="{{ acts }}" as="g" hint-placeholder-count="3">
+              <button onClick="{{ g.pick }}" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:{{ g.bg }};border:1px solid {{ g.bd }};border-radius:18px;padding:17px 18px;cursor:pointer;transition:border-color .2s, background .2s">
+                <div style="flex:1">
+                  <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;letter-spacing:.5px;text-transform:uppercase;color:#F2F2F3">{{ g.title }}</div>
+                  <div style="font-size:13.5px;color:#8E8E96;margin-top:3px">{{ g.sub }}</div>
+                </div>
+                <div style="width:22px;height:22px;border-radius:50%;border:2px solid {{ g.dotBd }};display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:border-color .2s">
+                  <div style="width:10px;height:10px;border-radius:50%;background:{{ g.dotIn }};transition:background .2s"></div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ showPreview }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align:center;font-size:13.5px;color:#8E8E96;margin-top:22px">Ton plan : <span style="color:var(--ac,#C8FF3B);font-weight:600">{{ previewKcal }} kcal</span> · <span style="color:var(--ac,#C8FF3B);font-weight:600">{{ previewProt }} g de protéines</span> / jour</div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <div style="flex:1"></div>
+      <button onClick="{{ obNext }}" style="width:100%;height:56px;border-radius:16px;border:none;background:var(--ac,#C8FF3B);color:#0A0A0B;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;margin-top:18px;opacity:{{ obCtaOp }};transition:opacity .2s,transform .1s" style-active="transform:scale(.98)">{{ obCtaLabel }}</button>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ GÉNÉRATION ══════════ -->
+  <sc-if value="{{ isGenerating }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Génération du plan" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 36px;gap:26px">
+      {{ spinner }}
+      <div style="text-align:center">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:29px;text-transform:uppercase;line-height:1.05">Génération<br>de ton plan</div>
+        <div style="font-size:13.5px;color:#8E8E96;margin-top:8px">Le coach IA calibre tes calories, macros et séances.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:284px">
+        <sc-for list="{{ genLines }}" as="gl" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:12px;opacity:{{ gl.op }};transition:opacity .4s">
+            <div style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:{{ gl.ckBg }};border:1.5px solid {{ gl.ckBd }};transition:background .3s,border-color .3s">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#0A0A0B" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </div>
+            <div style="font-size:14px;color:{{ gl.co }};transition:color .3s">{{ gl.text }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ DASHBOARD ══════════ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Dashboard" style="position:absolute;inset:0;overflow-y:auto;padding:70px 18px 116px;opacity:{{ screenOp }};transition:opacity .25s ease">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:#6E6E76">{{ dateLabel }}</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;letter-spacing:.5px;text-transform:uppercase;line-height:1.05;margin-top:2px">Salut, {{ userName }}</div>
+        </div>
+        <button onClick="{{ goProfile }}" style="width:42px;height:42px;border-radius:50%;background:#17171A;border:1px solid #2A2A2F;color:var(--ac,#C8FF3B);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;cursor:pointer;flex-shrink:0">{{ initial }}</button>
+      </div>
+
+      <button onClick="{{ goCoach }}" style="width:100%;text-align:left;background:#141416;border:1px solid color-mix(in oklab, var(--ac,#C8FF3B) 32%, #232327);border-radius:20px;padding:15px 16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;margin-top:18px;font-family:'Barlow',sans-serif" style-hover="border-color:color-mix(in oklab, var(--ac,#C8FF3B) 55%, #232327)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--ac,#C8FF3B)"></div>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:1.6px;color:var(--ac,#C8FF3B)">COACH IA</span>
+          <span style="font-size:11.5px;color:#6E6E76">· plan ajusté lundi</span>
+          <div style="flex:1"></div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#6E6E76" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <div style="font-size:14px;line-height:1.5;color:#D6D6DC">{{ coachMsg }}</div>
+      </button>
+
+      <div style="background:#141416;border:1px solid #222226;border-radius:20px;padding:18px;margin-top:14px">
+        <div style="display:flex;align-items:center">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:#6E6E76">AUJOURD'HUI</div>
+          <div style="flex:1"></div>
+          <button onClick="{{ goMeals }}" style="background:none;border:none;color:var(--ac,#C8FF3B);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:1px;cursor:pointer;padding:0">PLAN REPAS →</button>
+        </div>
+        <div style="position:relative;width:190px;height:190px;margin:14px auto 0">
+          <svg width="190" height="190" viewBox="0 0 190 190" style="transform:rotate(-90deg)">
+            <circle cx="95" cy="95" r="80" fill="none" stroke="#1D1D21" stroke-width="13"></circle>
+            <circle cx="95" cy="95" r="80" fill="none" stroke="var(--ac,#C8FF3B)" stroke-width="13" stroke-linecap="round" stroke-dasharray="502.7" stroke-dashoffset="{{ ringOffset }}" style="transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)"></circle>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:48px;line-height:1">{{ kcalEaten }}</div>
+            <div style="font-size:12.5px;color:#8E8E96;margin-top:4px">kcal consommées</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid #1F1F23;margin-top:18px;padding-top:14px">
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px">{{ kcalTarget }}</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:1.4px;color:#6E6E76;margin-top:2px">CIBLE</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;color:var(--ac,#C8FF3B)">{{ kcalRest }}</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:1.4px;color:#6E6E76;margin-top:2px">RESTANTES</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px">{{ kcalBurn }}</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:1.4px;color:#6E6E76;margin-top:2px">BRÛLÉES</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px">
+          <sc-for list="{{ macros }}" as="mc" hint-placeholder-count="3">
+            <div>
+              <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:1.3px;color:#6E6E76">{{ mc.label }}</div>
+              <div style="margin-top:4px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px">{{ mc.cur }}</span><span style="font-size:11.5px;color:#6E6E76"> /{{ mc.tgt }} g</span></div>
+              <div style="height:5px;border-radius:99px;background:#1D1D21;margin-top:7px;overflow:hidden">
+                <div style="height:100%;border-radius:99px;background:{{ mc.color }};width:{{ mc.w }};transition:width 1s cubic-bezier(.22,1,.36,1)"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background:#141416;border:1px solid #222226;border-radius:20px;padding:18px;margin-top:14px">
+        <div style="display:flex;align-items:center">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:#6E6E76">SÉANCE DU JOUR</div>
+          <div style="flex:1"></div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:1px;color:#9A9AA2;background:#1D1D21;padding:4px 9px;border-radius:8px">~50 MIN</div>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:29px;text-transform:uppercase;line-height:1.05;margin-top:10px">Push — Pecs &amp; épaules</div>
+        <div style="font-size:13px;color:#8E8E96;margin-top:5px">6 exercices · Semaine 6/12 · Intensité RPE 8</div>
+        <button onClick="{{ goWorkout }}" style="width:100%;height:48px;border-radius:14px;border:none;background:var(--ac,#C8FF3B);color:#0A0A0B;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:1.4px;cursor:pointer;margin-top:14px" style-active="transform:scale(.98)">COMMENCER LA SÉANCE</button>
+      </div>
+
+      <div style="background:#141416;border:1px solid #222226;border-radius:20px;padding:18px;margin-top:14px;display:flex;align-items:center;gap:14px">
+        <div style="flex:1">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:#6E6E76">POIDS</div>
+          <div style="margin-top:6px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38px;line-height:1">{{ weightNow }}</span><span style="font-size:13px;color:#6E6E76"> kg</span></div>
+          <div style="display:inline-block;background:color-mix(in oklab, var(--ac,#C8FF3B) 13%, transparent);color:var(--ac,#C8FF3B);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.5px;padding:4px 9px;border-radius:8px;margin-top:9px">{{ weightDelta }}</div>
+        </div>
+        <div style="text-align:right">
+          <svg width="112" height="44" viewBox="0 0 112 44">
+            <polyline points="{{ sparkPts }}" fill="none" stroke="var(--ac,#C8FF3B)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></polyline>
+            <circle cx="{{ sparkX }}" cy="{{ sparkY }}" r="3.5" fill="var(--ac,#C8FF3B)"></circle>
+          </svg>
+          <div style="font-size:11.5px;color:#6E6E76;margin-top:4px">Objectif {{ weightGoal }} kg</div>
+        </div>
+      </div>
+
+      <div style="background:#141416;border:1px solid #222226;border-radius:20px;padding:16px 18px;margin-top:14px">
+        <div style="display:flex;align-items:center">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:#6E6E76">RÉGULARITÉ</div>
+          <div style="flex:1"></div>
+          <div style="font-size:11.5px;color:#6E6E76">Semaine 6/12</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px">
+          <sc-for list="{{ weekDays }}" as="d" hint-placeholder-count="7">
+            <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;background:{{ d.bg }};border:1px solid {{ d.bd }};color:{{ d.co }}">{{ d.letter }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ PLAN REPAS ══════════ -->
+  <sc-if value="{{ isMeals }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Plan repas" style="position:absolute;inset:0;overflow-y:auto;padding:70px 18px 116px;opacity:{{ screenOp }};transition:opacity .25s ease">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:var(--ac,#C8FF3B)">GÉNÉRÉ PAR TON COACH IA</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;letter-spacing:.5px;text-transform:uppercase;line-height:1.05;margin-top:2px">Plan repas</div>
+      <div style="font-size:13px;color:#8E8E96;margin-top:6px">{{ dateLabel2 }} · {{ kcalTarget }} kcal · {{ protTarget }} g de protéines</div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:18px">
+        <sc-for list="{{ meals }}" as="ml" hint-placeholder-count="4">
+          <div style="background:#141416;border:1px solid #222226;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;gap:11px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;color:#9A9AA2;background:#1D1D21;padding:4px 8px;border-radius:8px">{{ ml.time }}</span>
+              <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:1.5px;color:#6E6E76">{{ ml.label }}</span>
+              <div style="flex:1"></div>
+              <button onClick="{{ ml.toggle }}" title="Marquer comme mangé" style="width:36px;height:36px;border-radius:50%;border:1.5px solid {{ ml.ckBd }};background:{{ ml.ckBg }};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,border-color .2s" style-active="transform:scale(.92)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="{{ ml.ckIc }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </button>
+            </div>
+            <div style="opacity:{{ ml.op }};transition:opacity .16s">
+              <div style="font-size:16px;font-weight:600;color:#F2F2F3">{{ ml.title }}</div>
+              <div style="font-size:13px;color:#8E8E96;margin-top:3px;line-height:1.45">{{ ml.desc }}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.5px;background:#1D1D21;color:#E4E4E9;padding:5px 10px;border-radius:999px">{{ ml.kcal }} KCAL</span>
+              <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.5px;background:color-mix(in oklab, var(--ac,#C8FF3B) 13%, transparent);color:var(--ac,#C8FF3B);padding:5px 10px;border-radius:999px">{{ ml.prot }} G PROT</span>
+              <div style="flex:1"></div>
+              <button onClick="{{ ml.replace }}" style="display:flex;align-items:center;gap:6px;background:none;border:none;color:#9A9AA2;font-family:'Barlow',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 0" style-hover="color:#F2F2F3">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 1 1-2.9-6.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M21 3v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                Remplacer
+              </button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="text-align:center;font-size:12px;color:#55555C;margin-top:16px">Le coach régénère ton plan chaque lundi selon tes progrès.</div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ SÉANCE ══════════ -->
+  <sc-if value="{{ isWorkout }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Séance d'entraînement" style="position:absolute;inset:0;overflow-y:auto;padding:70px 18px 116px;opacity:{{ screenOp }};transition:opacity .25s ease">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:var(--ac,#C8FF3B)">SÉANCE · PUSH</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;letter-spacing:.5px;text-transform:uppercase;line-height:1.05;margin-top:2px">Pecs, épaules<br>&amp; triceps</div>
+      <div style="font-size:13px;color:#8E8E96;margin-top:6px">6 exercices · ~50 min · Semaine 6/12</div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
+        <div style="flex:1;height:4px;border-radius:99px;background:#1D1D21;overflow:hidden">
+          <div style="height:100%;border-radius:99px;background:var(--ac,#C8FF3B);width:{{ workProgW }};transition:width .5s cubic-bezier(.22,1,.36,1)"></div>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:1px;color:#9A9AA2">{{ doneLabel }}</div>
+      </div>
+
+      <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
+        <div style="background:color-mix(in oklab, var(--ac,#C8FF3B) 9%, #141416);border:1px solid color-mix(in oklab, var(--ac,#C8FF3B) 45%, #232327);border-radius:20px;padding:18px;margin-top:16px">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;text-transform:uppercase;color:var(--ac,#C8FF3B)">Séance validée</div>
+          <div style="font-size:13.5px;color:#E4E4E9;margin-top:6px">Volume total {{ volumeLabel }} kg · 6 exercices · 52 min</div>
+          <div style="font-size:13px;color:#8E8E96;margin-top:4px;line-height:1.5">Le coach analyse ta performance — ta séance de jeudi sera ajustée.</div>
+          <button onClick="{{ goHome }}" style="width:100%;height:46px;border-radius:13px;border:none;background:var(--ac,#C8FF3B);color:#0A0A0B;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:1.4px;cursor:pointer;margin-top:14px" style-active="transform:scale(.98)">RETOUR À L'ACCUEIL</button>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+        <sc-for list="{{ exos }}" as="ex" hint-placeholder-count="6">
+          <div style="display:flex;align-items:center;gap:14px;background:#141416;border:1px solid #222226;border-radius:18px;padding:13px 13px 13px 15px;opacity:{{ ex.rowOp }};transition:opacity .3s">
+            <div style="width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:{{ ex.numBg }};border:1px solid {{ ex.numBd }};transition:background .2s,border-color .2s">
+              <sc-if value="{{ ex.done }}" hint-placeholder-val="{{ false }}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#0A0A0B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </sc-if>
+              <sc-if value="{{ ex.notDone }}" hint-placeholder-val="{{ true }}">
+                <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:#8E8E96">{{ ex.num }}</span>
+              </sc-if>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:15px;font-weight:600;color:{{ ex.nameCo }};transition:color .3s">{{ ex.name }}</div>
+              <div style="font-size:13px;color:#8E8E96;margin-top:2px">{{ ex.meta }}</div>
+            </div>
+            <sc-if value="{{ ex.notDone }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ ex.validate }}" style="border:1px solid #2E2E33;background:transparent;color:#F2F2F3;border-radius:12px;padding:9px 13px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.2px;cursor:pointer;flex-shrink:0;transition:border-color .2s" style-hover="border-color:#4A4A52" style-active="transform:scale(.95)">VALIDER</button>
+            </sc-if>
+            <sc-if value="{{ ex.done }}" hint-placeholder-val="{{ false }}">
+              <span style="color:var(--ac,#C8FF3B);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.2px;padding:0 6px">FAIT</span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ COACH ══════════ -->
+  <sc-if value="{{ isCoach }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Chat coach IA" style="position:absolute;inset:0;display:flex;flex-direction:column;padding:64px 0 100px;opacity:{{ screenOp }};transition:opacity .25s ease">
+      <div style="display:flex;align-items:center;gap:12px;padding:8px 18px 12px;border-bottom:1px solid #1B1B1F;flex-shrink:0">
+        <div style="width:42px;height:42px;border-radius:50%;background:var(--ac,#C8FF3B);color:#0A0A0B;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:19px;flex-shrink:0">V</div>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:.8px">COACH VOLT</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:1px">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--ac,#C8FF3B)"></div>
+            <span style="font-size:12px;color:#8E8E96">En ligne · analyse tes données en continu</span>
+          </div>
+        </div>
+      </div>
+
+      <div ref="{{ chatRef }}" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px 18px">
+        <sc-for list="{{ chatMsgs }}" as="m" hint-placeholder-count="2">
+          <div style="max-width:80%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;{{ m.extra }}">{{ m.text }}</div>
+        </sc-for>
+        <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:flex-start;background:#17171A;border:1px solid #232327;border-radius:18px;border-bottom-left-radius:6px;padding:13px 14px">{{ typingDots }}</div>
+        </sc-if>
+      </div>
+
+      <div style="display:flex;gap:8px;overflow-x:auto;padding:6px 18px 12px;flex-shrink:0">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+          <button onClick="{{ c.send }}" style="flex-shrink:0;background:#17171A;border:1px solid #2C2C31;color:#E4E4E9;border-radius:999px;padding:9px 14px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:border-color .2s" style-hover="border-color:color-mix(in oklab, var(--ac,#C8FF3B) 60%, #2C2C31)">{{ c.label }}</button>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;gap:10px;padding:0 18px;flex-shrink:0;align-items:center">
+        <input value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="Écris à ton coach…" style="flex:1;height:46px;background:#141416;border:1px solid #232327;border-radius:999px;padding:0 18px;color:#F2F2F3;font-size:14.5px;font-family:'Barlow',sans-serif;outline:none;min-width:0">
+        <button onClick="{{ sendDraft }}" style="width:46px;height:46px;border-radius:50%;background:var(--ac,#C8FF3B);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0" style-active="transform:scale(.94)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19V5" stroke="#0A0A0B" stroke-width="2.4" stroke-linecap="round"></path><path d="M6 11l6-6 6 6" stroke="#0A0A0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ PROFIL ══════════ -->
+  <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Profil" style="position:absolute;inset:0;overflow-y:auto;padding:70px 18px 116px;opacity:{{ screenOp }};transition:opacity .25s ease">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center">
+        <div style="width:76px;height:76px;border-radius:50%;background:#17171A;border:1px solid #2A2A2F;color:var(--ac,#C8FF3B);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px">{{ initial }}</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:27px;text-transform:uppercase;letter-spacing:.5px;margin-top:10px">{{ userName }}</div>
+        <div style="font-size:12.5px;color:#8E8E96;margin-top:3px">Membre depuis mars 2026 · Semaine 6</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:20px">
+        <div style="background:#141416;border:1px solid #222226;border-radius:16px;padding:13px;text-align:center">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:23px">{{ poids }}<span style="font-size:12px;color:#6E6E76;font-weight:600"> kg</span></div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:1.4px;color:#6E6E76;margin-top:2px">POIDS</div>
+        </div>
+        <div style="background:#141416;border:1px solid #222226;border-radius:16px;padding:13px;text-align:center">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:23px">{{ taille }}<span style="font-size:12px;color:#6E6E76;font-weight:600"> cm</span></div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:1.4px;color:#6E6E76;margin-top:2px">TAILLE</div>
+        </div>
+        <div style="background:#141416;border:1px solid #222226;border-radius:16px;padding:13px;text-align:center">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:23px">{{ age }}<span style="font-size:12px;color:#6E6E76;font-weight:600"> ans</span></div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:1.4px;color:#6E6E76;margin-top:2px">ÂGE</div>
+        </div>
+      </div>
+
+      <div style="background:#141416;border:1px solid #222226;border-radius:20px;padding:16px;margin-top:14px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:#6E6E76">OBJECTIF</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;text-transform:uppercase;margin-top:4px">{{ goalName }}</div>
+          <div style="font-size:12.5px;color:#8E8E96;margin-top:2px">{{ goalSub }}</div>
+        </div>
+        <button onClick="{{ editGoal }}" style="border:1px solid #2E2E33;background:transparent;color:#F2F2F3;border-radius:12px;padding:9px 13px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:1.2px;cursor:pointer;flex-shrink:0" style-hover="border-color:#4A4A52">MODIFIER</button>
+      </div>
+
+      <div style="background:#141416;border:1px solid color-mix(in oklab, var(--ac,#C8FF3B) 32%, #232327);border-radius:20px;padding:16px;margin-top:14px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;color:var(--ac,#C8FF3B)">ABONNEMENT VOLT</div>
+          <div style="margin-top:4px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:29px">5 €</span><span style="font-size:13px;color:#8E8E96"> / mois</span></div>
+          <div style="font-size:12.5px;color:#8E8E96;margin-top:2px">Coach IA, programmes &amp; nutrition. Sans engagement.</div>
+        </div>
+        <div style="background:color-mix(in oklab, var(--ac,#C8FF3B) 14%, transparent);color:var(--ac,#C8FF3B);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:1.4px;padding:5px 10px;border-radius:999px;flex-shrink:0">ACTIF</div>
+      </div>
+
+      <div style="background:#141416;border:1px solid #222226;border-radius:20px;margin-top:14px;overflow:hidden">
+        <div style="display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid #1D1D21">
+          <div style="flex:1;font-size:14.5px;font-weight:500;color:#E4E4E9">Notifications du coach</div>
+          <button onClick="{{ toggleNotif }}" style="width:46px;height:28px;border-radius:999px;border:none;cursor:pointer;background:{{ notifBg }};position:relative;transition:background .2s;padding:0">
+            <div style="position:absolute;top:3px;left:{{ notifX }};width:22px;height:22px;border-radius:50%;background:{{ notifKnob }};transition:left .2s,background .2s"></div>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;padding:14px 16px">
+          <div style="flex:1;font-size:14.5px;font-weight:500;color:#E4E4E9">Unités</div>
+          <span style="font-size:13.5px;color:#8E8E96;margin-right:8px">kg · cm</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#55555C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:20px">
+        <button onClick="{{ restartOb }}" style="background:none;border:none;color:#8E8E96;font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px" style-hover="color:#F2F2F3">Refaire l'onboarding</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ TIMER DE REPOS (overlay) ══════════ -->
+  <sc-if value="{{ restVisible }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:14px;right:14px;bottom:98px;z-index:30;background:#17171A;border:1px solid #2C2C31;border-radius:22px;padding:13px 16px;display:flex;align-items:center;gap:16px;box-shadow:0 18px 40px rgba(0,0,0,.5);opacity:{{ restOp }};transform:translateY({{ restY }});transition:opacity .25s,transform .3s cubic-bezier(.22,1,.36,1)">
+      <div style="position:relative;width:84px;height:84px;flex-shrink:0">
+        <svg width="84" height="84" viewBox="0 0 84 84" style="transform:rotate(-90deg)">
+          <circle cx="42" cy="42" r="36" stroke="#232327" stroke-width="7" fill="none"></circle>
+          <circle cx="42" cy="42" r="36" stroke="var(--ac,#C8FF3B)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="{{ restOffset }}" style="transition:stroke-dashoffset 1s linear"></circle>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:23px">{{ restTime }}</div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:1.6px;color:var(--ac,#C8FF3B)">REPOS</div>
+        <div style="font-size:13.5px;font-weight:500;color:#E4E4E9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ restNext }}</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button onClick="{{ extendRest }}" style="border:1px solid #2E2E33;background:transparent;color:#F2F2F3;border-radius:10px;padding:7px 11px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:1px;cursor:pointer">+30 S</button>
+          <button onClick="{{ skipRest }}" style="border:none;background:color-mix(in oklab, var(--ac,#C8FF3B) 15%, transparent);color:var(--ac,#C8FF3B);border-radius:10px;padding:7px 13px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:1px;cursor:pointer">PASSER</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══════════ TAB BAR ══════════ -->
+  <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:0;right:0;bottom:0;z-index:40;background:rgba(10,10,11,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid #1D1D21;display:flex;padding:10px 6px 24px">
+      <button onClick="{{ goHome }}" style="flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tabCoHome }};transition:color .2s;padding:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10px;letter-spacing:.8px">ACCUEIL</span>
+      </button>
+      <button onClick="{{ goMeals }}" style="flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tabCoMeals }};transition:color .2s;padding:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 13a8 8 0 0 0 16 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path d="M2.5 13h19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path><path d="M9 5.5c3-1.5 3 1.5 6 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path></svg>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10px;letter-spacing:.8px">REPAS</span>
+      </button>
+      <button onClick="{{ goWorkout }}" style="flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tabCoWork }};transition:color .2s;padding:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7.5 7.5v9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path><path d="M16.5 7.5v9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path><path d="M7.5 12h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path><path d="M3.8 9.5v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path><path d="M20.2 9.5v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"></path></svg>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10px;letter-spacing:.8px">ENTRAÎNEMENT</span>
+      </button>
+      <button onClick="{{ goCoach }}" style="flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tabCoCoach }};transition:color .2s;padding:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 14.5a2.5 2.5 0 0 1-2.5 2.5H8l-4.5 4V6.5A2.5 2.5 0 0 1 6 4h12.5A2.5 2.5 0 0 1 21 6.5z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10px;letter-spacing:.8px">COACH</span>
+      </button>
+      <button onClick="{{ goProfile }}" style="flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tabCoProfile }};transition:color .2s;padding:0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.9"></circle><path d="M4.5 20.4c.8-3.6 3.9-5.4 7.5-5.4s6.7 1.8 7.5 5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path></svg>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:10px;letter-spacing:.8px">PROFIL</span>
+      </button>
+    </div>
+  </sc-if>
+
+</div>
+</x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 520, &quot;height&quot;: 980 },
+  &quot;accent&quot;: { &quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#C8FF3B&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;options&quot;: [&quot;#C8FF3B&quot;, &quot;#FF5A1F&quot;, &quot;#2CE0C9&quot;], &quot;section&quot;: &quot;Style&quot; },
+  &quot;userName&quot;: { &quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;Thomas&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Contenu&quot; },
+  &quot;startOnOnboarding&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Démo&quot; }
+}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const ob = props.startOnOnboarding ?? true;
+    this.state = {
+      screen: ob ? 'onboarding' : 'home',
+      screenOn: true,
+      obStep: 1,
+      poids: 82, taille: 178, age: 29,
+      objectif: ob ? null : 'masse',
+      activite: ob ? null : 'modere',
+      generating: false, genStep: -1,
+      ringOn: false,
+      eaten: { pdj: true, dej: true, col: true, din: false },
+      alt: { pdj: 0, dej: 0, col: 0, din: 0 },
+      swapping: null,
+      done: {},
+      rest: null, restOn: false,
+      notif: true,
+      draft: '', typing: false,
+      chat: [{ mine: false, text: "Salut ! Semaine 6 analysée : ton développé couché progresse (+2,5 kg) et ton poids suit la courbe prévue. J'ai ajusté ta séance push de ce soir — on passe à 60 kg au couché." }],
+    };
+    this.chatRef = React.createRef();
+    this._timeouts = [];
+
+    this.MEALS = [
+      { id: 'pdj', label: 'PETIT-DÉJEUNER', time: '07:30', share: .24, pshare: .27, cf: .50, ff: .25, alts: [
+        { t: 'Bowl skyr, avoine & myrtilles', d: 'Skyr 300 g · flocons d\u2019avoine 80 g · myrtilles · miel' },
+        { t: 'Omelette 4 \u0153ufs, pain complet', d: '4 \u0153ufs · 2 tranches de pain complet · ½ avocat' },
+        { t: 'Porridge whey & banane', d: 'Avoine 90 g · whey 30 g · banane · beurre de cacahuète' }] },
+      { id: 'dej', label: 'DÉJEUNER', time: '12:30', share: .31, pshare: .33, cf: .42, ff: .30, alts: [
+        { t: 'Poulet, riz basmati & brocolis', d: 'Filet de poulet 180 g · riz 120 g · brocolis · huile d\u2019olive' },
+        { t: 'B\u0153uf 5 %, patates douces', d: 'B\u0153uf haché 200 g · patate douce 300 g · haricots verts' },
+        { t: 'Pâtes complètes au thon', d: 'Pâtes 130 g · thon 160 g · sauce tomate · parmesan' }] },
+      { id: 'col', label: 'COLLATION', time: '16:30', share: .14, pshare: .17, cf: .40, ff: .25, alts: [
+        { t: 'Shake whey & banane', d: 'Whey 40 g · banane · lait d\u2019amande 250 ml' },
+        { t: 'Fromage blanc, amandes & miel', d: 'Fromage blanc 250 g · amandes 30 g · miel' },
+        { t: 'Wrap dinde & crudités', d: 'Tortilla complète · blanc de dinde 100 g · crudités' }] },
+      { id: 'din', label: 'DÎNER', time: '20:00', share: .31, pshare: .23, cf: .30, ff: .36, alts: [
+        { t: 'Saumon, patate douce & épinards', d: 'Pavé de saumon 180 g · patate douce 250 g · épinards' },
+        { t: 'Tofu sauté, quinoa & légumes', d: 'Tofu ferme 200 g · quinoa 90 g · légumes wok' },
+        { t: 'Cabillaud, semoule & courgettes', d: 'Cabillaud 220 g · semoule 90 g · courgettes rôties' }] },
+    ];
+
+    this.EXOS = [
+      { id: 'dc', name: 'Développé couché', sets: 4, reps: 8, load: '60 kg', kg: 60, rest: 90 },
+      { id: 'di', name: 'Développé incliné haltères', sets: 3, reps: 10, load: '2 × 22 kg', kg: 44, rest: 90 },
+      { id: 'dm', name: 'Développé militaire', sets: 4, reps: 8, load: '40 kg', kg: 40, rest: 90 },
+      { id: 'el', name: 'Élévations latérales', sets: 4, reps: 12, load: '2 × 10 kg', kg: 20, rest: 60 },
+      { id: 'dp', name: 'Dips lestés', sets: 3, reps: 10, load: '+ 10 kg', kg: 100, rest: 90 },
+      { id: 'tr', name: 'Extensions triceps poulie', sets: 3, reps: 12, load: '25 kg', kg: 25, rest: 60 },
+    ];
+
+    this.REPLIES = {
+      seance: "Ok, on compresse. Version 30 min : superset développé couché + élévations latérales, 3 séries par exercice, repos 60 s. Tu gardes 85 % du volume — largement de quoi progresser.",
+      cuisine: "Pas de souci. Dîner express (10 min) : omelette 4 \u0153ufs, pain complet, skyr en dessert — 720 kcal, 48 g de protéines. Tes macros du jour restent dans la cible.",
+      fatigue: "Noté. Ta charge d'entraînement est haute depuis 10 jours. Ce soir : volume réduit de 20 %, repos allongés à 2 min. Vise 8 h de sommeil, on réévalue demain matin.",
+      default: "C'est noté, je l'intègre à ton plan de la semaine. Tu veux que j'ajuste plutôt la séance de ce soir ou le plan repas ?",
+    };
+
+    this._spinner = React.createElement('div', { style: { width: 46, height: 46, borderRadius: '50%', border: '3.5px solid #222226', borderTopColor: 'var(--ac,#C8FF3B)', animation: 'vrot .9s linear infinite' } });
+    this._dots = React.createElement('div', { style: { display: 'flex', gap: 5, padding: '2px 2px' } },
+      [0, 1, 2].map(i => React.createElement('span', { key: i, style: { width: 7, height: 7, borderRadius: '50%', background: '#8E8E96', animation: 'vpulse 1s ease-in-out ' + (i * 0.18) + 's infinite' } })));
+  }
+
+  t(ms, fn) { this._timeouts.push(setTimeout(fn, ms)); }
+
+  componentDidMount() {
+    this._tick = setInterval(() => this.tick(), 1000);
+    if (this.state.screen === 'home') this.t(250, () => this.setState({ ringOn: true }));
+  }
+  componentWillUnmount() {
+    clearInterval(this._tick);
+    this._timeouts.forEach(clearTimeout);
+  }
+  componentDidUpdate(prevProps, prevState) {
+    if (prevProps && prevProps.startOnOnboarding !== this.props.startOnOnboarding) {
+      const ob = this.props.startOnOnboarding ?? true;
+      this.setState({ obStep: 1, generating: false, genStep: -1 });
+      this.go(ob ? 'onboarding' : 'home');
+      if (!ob && !this.state.objectif) this.setState({ objectif: 'masse', activite: 'modere' });
+    }
+    if (prevState && (prevState.chat.length !== this.state.chat.length || prevState.typing !== this.state.typing || (this.state.screen === 'coach' && prevState.screen !== 'coach'))) {
+      this.t(50, () => { const el = this.chatRef.current; if (el) el.scrollTop = el.scrollHeight; });
+    }
+  }
+
+  tick() {
+    const r = this.state.rest;
+    if (!r || r.left <= 0) return;
+    const left = r.left - 1;
+    if (left <= 0) {
+      this.setState({ rest: { ...r, left: 0 } });
+      this.t(900, () => this.setState({ rest: null, restOn: false }));
+    } else {
+      this.setState({ rest: { ...r, left } });
+    }
+  }
+
+  go(s) {
+    this.setState({ screen: s, screenOn: false });
+    this.t(20, () => this.setState({ screenOn: true }));
+    if (s === 'home') {
+      this.setState({ ringOn: false });
+      this.t(260, () => this.setState({ ringOn: true }));
+    }
+  }
+
+  targets() {
+    const S = this.state;
+    const bmr = 10 * S.poids + 6.25 * S.taille - 5 * S.age + 5;
+    const AF = { leger: 1.375, modere: 1.55, intense: 1.725 };
+    const ADJ = { perte: -450, maintien: 0, masse: 350 };
+    const obj = S.objectif || 'maintien', act = S.activite || 'modere';
+    const kcal = Math.round((bmr * AF[act] + ADJ[obj]) / 10) * 10;
+    const prot = Math.round(S.poids * 2 / 5) * 5;
+    const fat = Math.round(S.poids * 0.9 / 5) * 5;
+    const carb = Math.round((kcal - prot * 4 - fat * 9) / 4 / 5) * 5;
+    return { kcal, prot, fat, carb, obj, act };
+  }
+
+  fmt(n) { return n.toLocaleString('fr-FR'); }
+  w1(n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+
+  send(text, key) {
+    if (!text.trim()) return;
+    this.setState({ chat: [...this.state.chat, { mine: true, text }], typing: true, draft: '' });
+    this.t(1300, () => this.setState({ chat: [...this.state.chat, { mine: false, text: this.REPLIES[key] || this.REPLIES.default }], typing: false }));
+  }
+
+  startGen() {
+    if (!this.state.activite) return;
+    this.setState({ generating: true, genStep: -1 });
+    [350, 950, 1550, 2150].forEach((ms, i) => this.t(ms, () => this.setState({ genStep: i })));
+    this.t(3000, () => { this.setState({ generating: false, genStep: -1 }); this.go('home'); });
+  }
+
+  validate(ex) {
+    if (this.state.done[ex.id]) return;
+    const done = { ...this.state.done, [ex.id]: true };
+    const n = Object.keys(done).length;
+    if (n >= this.EXOS.length) {
+      this.setState({ done, rest: null, restOn: false });
+    } else {
+      const next = this.EXOS.find(e => !done[e.id]);
+      this.setState({ done, rest: { total: ex.rest, left: ex.rest, next: next ? next.name : '' }, restOn: false });
+      this.t(30, () => this.setState({ restOn: true }));
+    }
+  }
+
+  renderVals() {
+    const S = this.state, P = this.props;
+    const AC = 'var(--ac,#C8FF3B)';
+    const accent = P.accent ?? '#C8FF3B';
+    const rawName = P.userName ?? 'Thomas';
+    const userName = rawName.trim() || 'Thomas';
+    const T = this.targets();
+
+    // ── meals (générés depuis la cible) ──
+    let mealRows = this.MEALS.map(m => {
+      const kcal = Math.round(m.share * T.kcal / 10) * 10;
+      const prot = Math.round(m.pshare * T.prot / 5) * 5;
+      const alt = m.alts[S.alt[m.id] % m.alts.length];
+      const eaten = !!S.eaten[m.id];
+      return {
+        id: m.id, label: m.label, time: m.time,
+        title: alt.t, desc: alt.d,
+        kcal: this.fmt(kcal), prot,
+        kcalN: kcal,
+        protN: prot,
+        carbN: Math.round(kcal * m.cf / 4), fatN: Math.round(kcal * m.ff / 9),
+        op: S.swapping === m.id ? 0 : 1,
+        ckBd: eaten ? AC : '#2E2E33',
+        ckBg: eaten ? AC : 'transparent',
+        ckIc: eaten ? '#0A0A0B' : '#3A3A40',
+        toggle: () => this.setState({ eaten: { ...S.eaten, [m.id]: !eaten } }),
+        replace: () => {
+          this.setState({ swapping: m.id });
+          this.t(170, () => this.setState({ alt: { ...this.state.alt, [m.id]: (this.state.alt[m.id] + 1) % m.alts.length }, swapping: null }));
+        },
+      };
+    });
+
+    const eatenRows = mealRows.filter(m => S.eaten[m.id]);
+    const kcalEatenN = eatenRows.reduce((a, m) => a + m.kcalN, 0);
+    const protEaten = eatenRows.reduce((a, m) => a + m.protN, 0);
+    const carbEaten = eatenRows.reduce((a, m) => a + m.carbN, 0);
+    const fatEaten = eatenRows.reduce((a, m) => a + m.fatN, 0);
+
+    const circ = 502.7;
+    const pct = Math.min(kcalEatenN / T.kcal, 1);
+    const ringOffset = circ * (1 - (S.ringOn ? pct : 0));
+
+    const macros = [
+      { label: 'PROTÉINES', cur: protEaten, tgt: T.prot, color: AC },
+      { label: 'GLUCIDES', cur: carbEaten, tgt: T.carb, color: '#E9E9EE' },
+      { label: 'LIPIDES', cur: fatEaten, tgt: T.fat, color: '#6E6E76' },
+    ].map(m => ({ ...m, w: (S.ringOn ? Math.min(m.cur / m.tgt, 1) * 100 : 0) + '%' }));
+
+    // ── date ──
+    const rawDate = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const dateCap = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
+
+    // ── poids ──
+    const goalW = T.obj === 'perte' ? S.poids - 5 : T.obj === 'masse' ? S.poids + 4 : S.poids;
+    const OFFS = {
+      perte: [2.0, 1.7, 1.8, 1.4, 1.1, 1.2, 0.6, 0],
+      masse: [-1.6, -1.4, -1.5, -1.1, -0.8, -0.9, -0.4, 0],
+      maintien: [0.4, 0.1, -0.2, 0.3, 0, -0.3, 0.2, 0],
+    }[T.obj];
+    const ws = OFFS.map(o => S.poids + o);
+    const mn = Math.min(...ws), mx = Math.max(...ws), rg = (mx - mn) || 1;
+    const pts = ws.map((w, i) => {
+      const x = 4 + i * (104 / 7);
+      const y = 5 + ((mx - w) / rg) * 34;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    const lastPt = pts[pts.length - 1].split(',');
+    const weightDelta = { perte: '−0,6 kg / sem', masse: '+0,3 kg / sem', maintien: '+0,1 kg / sem' }[T.obj];
+
+    // ── coach ──
+    const GOAL_NAME = { perte: 'Perte de gras', maintien: 'Maintien', masse: 'Prise de masse' };
+    const GOAL_SUB = { perte: '−0,5 kg / semaine · déficit 450 kcal', maintien: 'Stabilisation · maintenance calorique', masse: '+0,25 kg / semaine · surplus 350 kcal' };
+    const coachMsg = {
+      perte: 'Ton poids baisse de 0,6 kg/sem — rythme idéal. Je maintiens ' + this.fmt(T.kcal) + ' kcal et je t\u2019ai programmé 60 kg au développé couché ce soir.',
+      masse: '+0,3 kg cette semaine, courbe propre. Je monte tes glucides de 20 g les jours d\u2019entraînement — cible ' + this.fmt(T.kcal) + ' kcal.',
+      maintien: 'Poids stable et force en hausse — parfait. On garde ' + this.fmt(T.kcal) + ' kcal ; ce soir, séance push avec 60 kg au couché.',
+    }[T.obj];
+
+    // ── onboarding ──
+    const stepOK = S.obStep === 1 || (S.obStep === 2 && S.objectif) || (S.obStep === 3 && S.activite);
+    const GOALS = [
+      { id: 'perte', title: 'Perte de gras', sub: 'Déficit maîtrisé, muscle préservé' },
+      { id: 'maintien', title: 'Maintien', sub: 'Stabiliser ton poids, gagner en force' },
+      { id: 'masse', title: 'Prise de masse', sub: 'Surplus propre, +0,25 kg / semaine' },
+    ];
+    const ACTS = [
+      { id: 'leger', title: 'Léger', sub: '1–2 séances / semaine, travail assis' },
+      { id: 'modere', title: 'Modéré', sub: '3–4 séances / semaine' },
+      { id: 'intense', title: 'Intense', sub: '5+ séances / semaine, métier actif' },
+    ];
+    const optRow = (list, cur, key) => list.map(o => {
+      const sel = cur === o.id;
+      return {
+        title: o.title, sub: o.sub,
+        bg: sel ? 'color-mix(in oklab, var(--ac,#C8FF3B) 8%, #141416)' : '#141416',
+        bd: sel ? AC : '#232327',
+        dotBd: sel ? AC : '#3A3A40',
+        dotIn: sel ? AC : 'transparent',
+        pick: () => this.setState({ [key]: o.id }),
+      };
+    });
+
+    // ── workout ──
+    const doneN = Object.keys(S.done).length;
+    const allDone = doneN >= this.EXOS.length;
+    const exos = this.EXOS.map((e, i) => {
+      const done = !!S.done[e.id];
+      return {
+        num: String(i + 1).padStart(2, '0'),
+        name: e.name,
+        meta: e.sets + ' séries × ' + e.reps + ' reps · ' + e.load,
+        done, notDone: !done,
+        rowOp: done ? 0.55 : 1,
+        numBg: done ? AC : 'transparent',
+        numBd: done ? AC : '#2E2E33',
+        nameCo: done ? '#8E8E96' : '#F2F2F3',
+        validate: () => this.validate(e),
+      };
+    });
+    const volume = this.EXOS.reduce((a, e) => a + e.sets * e.reps * e.kg, 0);
+
+    // ── rest ──
+    const r = S.rest;
+    const restCirc = 226.2;
+    const restFrac = r ? Math.min(r.left / Math.max(r.total, 1), 1) : 0;
+    const restTime = r ? (r.left <= 0 ? 'GO' : Math.floor(r.left / 60) + ':' + String(r.left % 60).padStart(2, '0')) : '';
+
+    // ── chat ──
+    const chatMsgs = S.chat.map((m, i) => ({
+      text: m.text,
+      extra: m.mine
+        ? 'align-self:flex-end;background:var(--ac,#C8FF3B);color:#0A0A0B;border-bottom-right-radius:6px;font-weight:500'
+        : 'align-self:flex-start;background:#17171A;border:1px solid #232327;color:#E7E7EC;border-bottom-left-radius:6px',
+    }));
+    const chips = [
+      { label: 'Adapte ma séance', key: 'seance' },
+      { label: "J'ai pas le temps de cuisiner", key: 'cuisine' },
+      { label: 'Je me sens fatigué', key: 'fatigue' },
+    ].map(c => ({ label: c.label, send: () => this.send(c.label, c.key) }));
+
+    // ── semaine ──
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    const training = [0, 1, 3, 4];
+    const weekDays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((letter, i) => {
+      if (i < todayIdx) {
+        return training.includes(i)
+          ? { letter, bg: AC, bd: 'transparent', co: '#0A0A0B' }
+          : { letter, bg: '#141416', bd: '#222226', co: '#55555C' };
+      }
+      if (i === todayIdx) return { letter, bg: 'color-mix(in oklab, var(--ac,#C8FF3B) 14%, transparent)', bd: AC, co: AC };
+      return training.includes(i)
+        ? { letter, bg: '#141416', bd: '#2A2A2F', co: '#9A9AA2' }
+        : { letter, bg: '#141416', bd: '#1D1D21', co: '#4A4A52' };
+    });
+
+    // ── gen lines ──
+    const genLines = [
+      'Analyse de ton profil',
+      'Besoins : ' + this.fmt(T.kcal) + ' kcal · ' + T.prot + ' g de protéines',
+      'Programme : 4 séances / semaine · push-pull-legs',
+      'Plan repas généré pour 7 jours',
+    ].map((text, i) => {
+      const on = S.genStep >= i;
+      return { text, op: on ? 1 : 0.35, co: on ? '#E7E7EC' : '#55555C', ckBg: on ? AC : 'transparent', ckBd: on ? AC : '#2E2E33' };
+    });
+
+    const isOnboarding = S.screen === 'onboarding' && !S.generating;
+
+    return {
+      accent, userName, initial: userName.charAt(0).toUpperCase(),
+      spinner: this._spinner, typingDots: this._dots,
+
+      isOnboarding, isGenerating: S.generating,
+      isHome: S.screen === 'home', isMeals: S.screen === 'meals',
+      isWorkout: S.screen === 'workout', isCoach: S.screen === 'coach', isProfile: S.screen === 'profile',
+      showTabs: !isOnboarding && !S.generating,
+      screenOp: S.screenOn ? 1 : 0,
+
+      goHome: () => this.go('home'), goMeals: () => this.go('meals'),
+      goWorkout: () => this.go('workout'), goCoach: () => this.go('coach'), goProfile: () => this.go('profile'),
+
+      // onboarding
+      obStepLabel: S.obStep + '/3',
+      obCanBack: S.obStep > 1,
+      obBack: () => this.setState({ obStep: Math.max(1, S.obStep - 1) }),
+      obSegs: [1, 2, 3].map(i => ({ bg: i <= S.obStep ? AC : '#222226' })),
+      ob1: S.obStep === 1, ob2: S.obStep === 2, ob3: S.obStep === 3,
+      poids: S.poids, taille: S.taille, age: S.age,
+      decPoids: () => this.setState({ poids: Math.max(40, S.poids - 1) }),
+      incPoids: () => this.setState({ poids: Math.min(180, S.poids + 1) }),
+      decTaille: () => this.setState({ taille: Math.max(140, S.taille - 1) }),
+      incTaille: () => this.setState({ taille: Math.min(215, S.taille + 1) }),
+      decAge: () => this.setState({ age: Math.max(16, S.age - 1) }),
+      incAge: () => this.setState({ age: Math.min(90, S.age + 1) }),
+      goals: optRow(GOALS, S.objectif, 'objectif'),
+      acts: optRow(ACTS, S.activite, 'activite'),
+      showPreview: S.obStep === 3 && !!S.activite,
+      previewKcal: this.fmt(T.kcal), previewProt: T.prot,
+      obCtaLabel: S.obStep === 3 ? 'Générer mon plan' : 'Continuer',
+      obCtaOp: stepOK ? 1 : 0.35,
+      obNext: () => {
+        if (!stepOK) return;
+        if (S.obStep < 3) this.setState({ obStep: S.obStep + 1 });
+        else this.startGen();
+      },
+      genLines,
+
+      // dashboard
+      dateLabel: dateCap.toUpperCase(), dateLabel2: dateCap,
+      coachMsg,
+      kcalEaten: this.fmt(kcalEatenN), kcalTarget: this.fmt(T.kcal),
+      kcalRest: this.fmt(Math.max(T.kcal - kcalEatenN, 0)), kcalBurn: 430,
+      ringOffset, macros,
+      weightNow: this.w1(S.poids), weightGoal: this.w1(goalW), weightDelta,
+      sparkPts: pts.join(' '), sparkX: lastPt[0], sparkY: lastPt[1],
+      weekDays,
+
+      // meals
+      meals: mealRows, protTarget: T.prot,
+
+      // workout
+      exos, doneLabel: doneN + '/6', workProgW: (doneN / this.EXOS.length * 100) + '%',
+      allDone, volumeLabel: this.fmt(volume),
+
+      // rest
+      restVisible: !!r && !isOnboarding && !S.generating,
+      restOp: S.restOn ? 1 : 0, restY: S.restOn ? '0px' : '14px',
+      restOffset: restCirc * (1 - restFrac), restTime,
+      restNext: r && r.next ? 'Ensuite : ' + r.next : 'Dernière ligne droite',
+      skipRest: () => this.setState({ rest: null, restOn: false }),
+      extendRest: () => r && this.setState({ rest: { ...r, total: Math.max(r.total, r.left + 30), left: r.left + 30 } }),
+
+      // chat
+      chatMsgs, typing: S.typing, chips, chatRef: this.chatRef,
+      draft: S.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      onDraftKey: (e) => { if (e.key === 'Enter') this.send(this.state.draft, 'default'); },
+      sendDraft: () => this.send(this.state.draft, 'default'),
+
+      // profil
+      goalName: GOAL_NAME[T.obj], goalSub: GOAL_SUB[T.obj],
+      editGoal: () => { this.setState({ obStep: 2 }); this.go('onboarding'); },
+      restartOb: () => { this.setState({ obStep: 1 }); this.go('onboarding'); },
+      notifBg: S.notif ? AC : '#2A2A2F',
+      notifX: S.notif ? '21px' : '3px',
+      notifKnob: S.notif ? '#0A0A0B' : '#6E6E76',
+      toggleNotif: () => this.setState({ notif: !S.notif }),
+    };
+  }
+}
+</script>
+</body>
+</html>
