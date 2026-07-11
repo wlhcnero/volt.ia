@@ -83,12 +83,13 @@ export const EXOS = [
 export const REPLIES = {
   seance: "Ok, on compresse. Version 30 min : superset développé couché + élévations latérales, 3 séries par exercice, repos 60 s. Tu gardes 85 % du volume — largement de quoi progresser.",
   cuisine: "Pas de souci. Dîner express (10 min) : omelette 4 œufs, pain complet, skyr en dessert — 720 kcal, 48 g de protéines. Tes macros du jour restent dans la cible.",
-  fatigue: "Noté. Ta charge d'entraînement est haute depuis 10 jours. Ce soir : volume réduit de 20 %, repos allongés à 2 min. Vise 8 h de sommeil, on réévalue demain matin.",
+  fatigue: "Noté, on lève le pied. Ce soir : volume réduit de 20 %, repos allongés à 2 min. Vise 8 h de sommeil, on réévalue demain matin.",
   default: "C'est noté, je l'intègre à ton plan de la semaine. Tu veux que j'ajuste plutôt la séance de ce soir ou le plan repas ?",
 };
 
+// Honest day-one greeting: no invented progress history.
 export const INITIAL_CHAT = [
-  { mine: false, text: "Salut ! Semaine 6 analysée : ton développé couché progresse (+2,5 kg) et ton poids suit la courbe prévue. J'ai ajusté ta séance push de ce soir — on passe à 60 kg au couché." },
+  { mine: false, text: "Salut, je suis ton coach VOLT ⚡ Ton programme et ton plan nutrition du jour sont prêts. Dis-moi comment tu te sens, ce que tu as sous la main ou ce qui te bloque — je m'adapte à toi." },
 ];
 
 export const CHIPS = [

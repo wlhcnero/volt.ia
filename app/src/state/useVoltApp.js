@@ -3,6 +3,7 @@ import {
   MEALS, EXOS, REPLIES, INITIAL_CHAT, CHIPS, GOALS, ACTS,
   GOAL_NAME, GOAL_SUB, WEIGHT_DELTA, WEIGHT_OFFSETS,
 } from '../data/content';
+import { supabase } from '../lib/supabase';
 
 export const AC = 'var(--ac,#C8FF3B)';
 const RING_CIRC = 502.7;
@@ -128,16 +129,21 @@ export const ACCENT_OPTIONS = [
 // number, so it moves with what the user actually did (same spirit as the
 // post-workout calorie bonus above).
 function estimateBurn(state) {
+  // Baseline = everyday non-workout activity, scaled to the declared activity
+  // level, plus what today's validated exercises actually add.
+  const base = { leger: 250, modere: 380, intense: 520 }[state.activite] || 380;
   const completedVolume = EXOS.filter((e) => state.done[e.id]).reduce((a, e) => a + e.sets * e.reps * e.kg, 0);
-  return 380 + Math.round(completedVolume * 0.045);
+  return base + Math.round(completedVolume * 0.045);
 }
 
 // Local calendar date (not toISOString's UTC date, which can land on the
 // wrong day near midnight for timezones ahead of UTC, e.g. France in summer).
-function todayISO() {
-  const d = new Date();
+function toLocalISO(d) {
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 10);
+}
+function todayISO() {
+  return toLocalISO(new Date());
 }
 
 const initialState = {
@@ -149,7 +155,7 @@ const initialState = {
   activite: null,
   generating: false, genStep: -1,
   ringOn: false,
-  eaten: { pdj: true, dej: true, col: true, din: false },
+  eaten: { pdj: false, dej: false, col: false, din: false },
   eatenSnapshot: {},
   alt: { pdj: 0, dej: 0, col: 0, din: 0 },
   swapping: null,
@@ -167,6 +173,8 @@ const initialState = {
   pantry: [],
   pantryModal: EMPTY_PANTRY_MODAL,
   lastActiveAt: null,
+  startedAt: null,
+  trainedDates: [],
 };
 
 const STORAGE_KEY = 'volt-coach-ia:v1';
@@ -184,52 +192,87 @@ function toPersist(state) {
   return persistable;
 }
 
+// Merges a persisted blob (from localStorage OR the cloud) over a clean
+// initial state, sanitizing the landing screen.
+function reviveState(saved) {
+  const screen = saved.screen === 'generating'
+    ? (saved.objectif && saved.activite ? 'home' : 'onboarding')
+    : (saved.screen || 'onboarding');
+  return { ...initialState, ...saved, screen };
+}
+
 function loadPersisted() {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const saved = JSON.parse(raw);
-    const screen = saved.screen === 'generating'
-      ? (saved.objectif && saved.activite ? 'home' : 'onboarding')
-      : (saved.screen || 'onboarding');
-    return { ...initialState, ...saved, screen };
+    return reviveState(JSON.parse(raw));
   } catch {
     return null;
   }
 }
 
+// A brand-new user starts with a genuinely clean day: nothing eaten, nothing
+// validated, no fabricated history — the app looks "real from day one".
 function seedFreshState() {
-  const T0 = targets(initialState);
-  const snapshotFor = (m) => {
-    const kcal = Math.round(m.share * T0.kcal / 10) * 10;
-    const prot = Math.round(m.pshare * T0.prot / 5) * 5;
-    return { kcal, prot, carb: Math.round(kcal * m.cf / 4), fat: Math.round(kcal * m.ff / 9) };
-  };
-  const eatenSnapshot = {};
-  MEALS.forEach((m) => { if (initialState.eaten[m.id]) eatenSnapshot[m.id] = snapshotFor(m); });
   return {
     ...initialState,
-    eatenSnapshot,
-    weightLog: [{ date: todayISO(), kg: initialState.poids }],
     lastActiveAt: Date.now(),
+    startedAt: Date.now(),
   };
 }
 
-export function useVoltApp({ userName = 'Thomas' } = {}) {
+export function useVoltApp({ userName = 'Thomas', user = null } = {}) {
   const [state, setState] = useState(() => loadPersisted() || seedFreshState());
   const patch = useCallback((p) => setState((s) => ({ ...s, ...(typeof p === 'function' ? p(s) : p) })), []);
 
-  // Persist on every change — cheap for this state size, and simpler/more
-  // robust than trying to debounce or diff. Fails silently in private
-  // browsing / quota-exceeded so the app still works in-memory only.
+  // ── cloud sync (Supabase) ──
+  // On login: the cloud copy wins if it exists; otherwise the current local
+  // state seeds the account (first-login migration of pre-account data).
+  // `cloudReady` gates uploads so a slow initial fetch can't be overwritten
+  // by the debounced save racing it.
+  const [cloudReady, setCloudReady] = useState(false);
+  useEffect(() => {
+    if (!user || !supabase) { setCloudReady(false); return undefined; }
+    let cancelled = false;
+    supabase
+      .from('app_state')
+      .select('state')
+      .eq('user_id', user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (!error && data?.state) setState(reviveState(data.state));
+        setCloudReady(true);
+      });
+    return () => { cancelled = true; };
+    // user?.id is the identity that matters; `user` object reference churns.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // Persist on every change — localStorage immediately (offline cache), and
+  // the cloud behind a debounce so a burst of taps costs one request.
+  // Both fail silently: the app must keep working with storage/network down.
+  const cloudSaveTimer = useRef(null);
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(toPersist(state)));
     } catch {
       // no-op
     }
-  }, [state]);
+    if (user && supabase && cloudReady) {
+      clearTimeout(cloudSaveTimer.current);
+      const blob = toPersist(state);
+      cloudSaveTimer.current = setTimeout(() => {
+        supabase
+          .from('app_state')
+          .upsert({ user_id: user.id, state: blob, updated_at: new Date().toISOString() })
+          .then(() => {});
+      }, 1200);
+    }
+    return () => clearTimeout(cloudSaveTimer.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, user?.id, cloudReady]);
 
   const timeouts = useRef([]);
   const t = useCallback((ms, fn) => {
@@ -301,20 +344,52 @@ export function useVoltApp({ userName = 'Thomas' } = {}) {
     }
   }, [patch, t]);
 
+  // Sends a chat message. Tries the real AI coach first (/api/coach, a
+  // Vercel serverless function backed by the Anthropic API); if the endpoint
+  // is absent (local dev), unconfigured, or errors, falls back to the canned
+  // replies so the chat never dead-ends.
   const send = useCallback((text, key) => {
     if (!text.trim()) return;
     setState((s) => ({ ...s, chat: [...s.chat, { mine: true, text }], typing: true, draft: '', lastActiveAt: Date.now() }));
-    t(1300, () => setState((s) => ({
+    const fallback = () => t(1300, () => setState((s) => ({
       ...s,
       chat: [...s.chat, { mine: false, text: REPLIES[key] || REPLIES.default }],
       typing: false,
     })));
+    setState((s) => {
+      const T2 = targets(s);
+      const doneN = Object.keys(s.done).length;
+      const history = [...s.chat, { mine: true, text }].slice(-12)
+        .map((m) => ({ role: m.mine ? 'user' : 'assistant', content: m.text }));
+      fetch('/api/coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: history,
+          context: {
+            objectif: s.objectif, kcalTarget: T2.kcal, protTarget: T2.prot,
+            poids: s.poids, exosFaits: doneN, exosTotal: EXOS.length,
+            repasCoches: Object.values(s.eaten).filter(Boolean).length,
+          },
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('coach unavailable'))))
+        .then((data) => {
+          if (!data?.text) throw new Error('empty reply');
+          setState((s2) => ({ ...s2, chat: [...s2.chat, { mine: false, text: data.text }], typing: false }));
+        })
+        .catch(fallback);
+      return s;
+    });
   }, [t]);
 
   const startGen = useCallback(() => {
     setState((s) => {
       if (!s.activite) return s;
-      return { ...s, generating: true, genStep: -1 };
+      // First onboarding completion seeds the weight history with the weight
+      // the user just entered (not the pre-onboarding default).
+      const weightLog = s.weightLog.length ? s.weightLog : [{ date: todayISO(), kg: s.poids }];
+      return { ...s, weightLog, generating: true, genStep: -1 };
     });
     [350, 950, 1550, 2150].forEach((ms, i) => t(ms, () => patch({ genStep: i })));
     t(3000, () => {
@@ -327,13 +402,17 @@ export function useVoltApp({ userName = 'Thomas' } = {}) {
     setState((s) => {
       if (s.done[ex.id]) return s;
       const done = { ...s.done, [ex.id]: true };
+      // Real training history for the RÉGULARITÉ strip: a day counts as
+      // trained as soon as at least one exercise was validated on it.
+      const today = todayISO();
+      const trainedDates = (s.trainedDates || []).includes(today) ? s.trainedDates : [...(s.trainedDates || []), today];
       const n = Object.keys(done).length;
       if (n >= EXOS.length) {
-        return { ...s, done, rest: null, restOn: false, lastActiveAt: Date.now() };
+        return { ...s, done, trainedDates, rest: null, restOn: false, lastActiveAt: Date.now() };
       }
       const next = EXOS.find((e) => !done[e.id]);
       t(30, () => patch({ restOn: true }));
-      return { ...s, done, rest: { total: ex.rest, left: ex.rest, next: next ? next.name : '' }, restOn: false, lastActiveAt: Date.now() };
+      return { ...s, done, trainedDates, rest: { total: ex.rest, left: ex.rest, next: next ? next.name : '' }, restOn: false, lastActiveAt: Date.now() };
     });
   }, [patch, t]);
 
@@ -403,6 +482,9 @@ export function useVoltApp({ userName = 'Thomas' } = {}) {
     editGoal: () => { patch({ obStep: 2 }); go('onboarding'); },
     editProfile: () => { patch({ obStep: 1 }); go('onboarding'); },
     restartOb: () => { patch({ obStep: 1 }); go('onboarding'); },
+    // Wipes local data back to a fresh install — used after sign-out so the
+    // next person on this device doesn't inherit the previous account's data.
+    resetLocal: () => setState(seedFreshState()),
     toggleNotif: () => {
       const turningOn = !state.notif;
       if (turningOn && typeof Notification !== 'undefined' && Notification.permission === 'default') {
@@ -574,10 +656,12 @@ export function useVoltApp({ userName = 'Thomas' } = {}) {
       weightDelta = WEIGHT_DELTA[T.obj];
     }
 
+    // Forward-looking (today's plan) rather than claiming a progress history
+    // the user doesn't have yet — a day-one account must not read like week 6.
     const coachMsg = {
-      perte: 'Ton poids baisse de 0,6 kg/sem — rythme idéal. Je maintiens ' + fmt(T.kcal) + ' kcal et je t’ai programmé 60 kg au développé couché ce soir.',
-      masse: '+0,3 kg cette semaine, courbe propre. Je monte tes glucides de 20 g les jours d’entraînement — cible ' + fmt(T.kcal) + ' kcal.',
-      maintien: 'Poids stable et force en hausse — parfait. On garde ' + fmt(T.kcal) + ' kcal ; ce soir, séance push avec 60 kg au couché.',
+      perte: 'Cap sur ' + fmt(T.kcal) + ' kcal aujourd’hui, protéines en priorité pour protéger le muscle. Coche tes repas et ta séance — j’ajuste à chaque pesée.',
+      masse: 'Objectif prise de masse : ' + fmt(T.kcal) + ' kcal aujourd’hui, glucides autour de l’entraînement. Valide ta séance pour débloquer ton bonus calories.',
+      maintien: 'On stabilise : ' + fmt(T.kcal) + ' kcal aujourd’hui, séance push au programme. J’affine ton plan à chaque pesée enregistrée.',
     }[T.obj];
 
     const stepOK = S.obStep === 1 || (S.obStep === 2 && S.objectif) || (S.obStep === 3 && S.activite);
@@ -607,13 +691,23 @@ export function useVoltApp({ userName = 'Thomas' } = {}) {
     const chatMsgs = S.chat;
 
     const todayIdx = (new Date().getDay() + 6) % 7;
+    // Past days light up only if the user actually trained that day
+    // (trainedDates) — never from the planned schedule alone.
+    const trainedSet = new Set(S.trainedDates || []);
     const weekDays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((letter, i) => {
+      const dayDate = new Date();
+      dayDate.setDate(dayDate.getDate() - (todayIdx - i));
+      const trained = trainedSet.has(toLocalISO(dayDate));
       if (i < todayIdx) {
-        return TRAINING_DAYS.includes(i)
+        return trained
           ? { letter, bg: AC, bd: 'transparent', co: '#0A0A0B' }
           : { letter, bg: '#141416', bd: '#222226', co: '#55555C' };
       }
-      if (i === todayIdx) return { letter, bg: 'color-mix(in oklab, var(--ac,#C8FF3B) 14%, transparent)', bd: AC, co: AC };
+      if (i === todayIdx) {
+        return trained
+          ? { letter, bg: AC, bd: 'transparent', co: '#0A0A0B' }
+          : { letter, bg: 'color-mix(in oklab, var(--ac,#C8FF3B) 14%, transparent)', bd: AC, co: AC };
+      }
       return TRAINING_DAYS.includes(i)
         ? { letter, bg: '#141416', bd: '#2A2A2F', co: '#9A9AA2' }
         : { letter, bg: '#141416', bd: '#1D1D21', co: '#4A4A52' };
@@ -700,7 +794,12 @@ export function useVoltApp({ userName = 'Thomas' } = {}) {
     const nudge = computeNudge(S);
     const notifPermission = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
 
+    // Real program week, counted from first onboarding (12-week program).
+    const weekNum = Math.min(12, Math.floor((Date.now() - (S.startedAt || Date.now())) / (7 * 86400000)) + 1);
+    const weekLabel = 'Semaine ' + weekNum + '/12';
+
     return {
+      weekLabel,
       accent: S.accent, accentOptions: ACCENT_OPTIONS, userName: cleanName, initial: cleanName.charAt(0).toUpperCase(),
       T,
       isOnboarding, isGenerating: S.generating,

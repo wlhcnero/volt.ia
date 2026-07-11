@@ -35,10 +35,13 @@ themselves (they need Claude Design's runtime, `support.js`, to render).
 - Vite + React 19, plain JS (no TS, matching the prototype's JS), inline style objects (no
   CSS framework — the design is small and detail-heavy enough that inline styles ported
   directly from the source's inline CSS keep the two easy to diff against each other).
-- No backend — state lives in React (`useState`) and is persisted to `localStorage`
-  (`useVoltApp.js`: `toPersist()` / `loadPersisted()`), so it survives reloads but there's no
-  server, no accounts, no cross-device sync. No routing library — screen switching is a single
-  `state.screen` enum.
+- State lives in React (`useState`) and is persisted to `localStorage`
+  (`useVoltApp.js`: `toPersist()` / `loadPersisted()`), so it survives reloads. No routing
+  library — screen switching is a single `state.screen` enum.
+- **Optional backend** (see "Backend" section below): Supabase for auth + cross-device sync,
+  and a Vercel serverless function (`api/coach.js`) for the real AI coach. Both are env-gated:
+  with no env vars configured the app runs in pure local mode, identical to the pre-backend
+  version.
 
 ## Run it
 
@@ -98,8 +101,9 @@ rather than in the screen component, to keep screens as thin templates.
 - No "start on onboarding vs. dashboard" toggle — that was Claude Design's *preview*-only
   control (Tweaks panel), not an app feature. (The accent switcher equivalent, unlike this one,
   *was* turned into a real feature — see Design tokens above.)
-- No backend/accounts: everything lives in one browser's `localStorage` — nothing syncs across
-  devices, and clearing site data resets the app to a fresh profile.
+- In local mode (no Supabase env vars) everything lives in one browser's `localStorage` —
+  nothing syncs across devices, and clearing site data resets the app to a fresh profile.
+  Cloud mode (see Backend below) removes this gap.
 - Google Fonts is loaded over the network at runtime (`index.css` `@import`); if the target
   deployment has no egress to fonts.googleapis.com, self-host Barlow/Barlow Condensed instead.
 
@@ -170,11 +174,10 @@ emulated pass) after each change:
   animations/transitions app-wide.
 
 Deliberately **not** done, and why:
-- **Real AI for the coach chat** — the chat still replies from a small canned set (`REPLIES` in
-  `content.js`). Wiring a real model needs a backend to hold an API key (never ship one in
-  client code) — out of scope without that infrastructure.
 - **7-day meal plan** — the plan is still generated for "today" only; a real week view would
   need per-day plan data and a day switcher, which is a larger scope than this pass.
+- ~~Real AI for the coach chat~~ — was on this list for lack of a backend; now done, see
+  Backend below.
 
 ## Pantry ("Mon placard") and proactive coach nudges
 
@@ -217,6 +220,55 @@ see below). The nudge was checked by writing a past `lastActiveAt` directly into
 against timers the app had already scheduled before the clock was installed), for both the 4h
 and 8h thresholds, confirming the right message, the right `Notification` call, and that
 completing the day clears it.
+
+## Backend (Supabase + AI coach) — optional, env-gated
+
+The app has two runtime modes, decided at build time by env vars (see `SETUP.md` for the
+non-technical, step-by-step French setup guide):
+
+- **Local mode** (no env vars): exactly the pre-backend app. No auth screen, `localStorage`
+  only, canned coach replies. This is what `npm run dev` gives you out of the box.
+- **Cloud mode** (`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` set): email/password auth,
+  cross-device sync, and — if `ANTHROPIC_API_KEY` is also set on Vercel — a real AI coach.
+
+Pieces:
+
+- `app/src/lib/supabase.js` — creates the Supabase client, or exports `null` when env vars
+  are absent (`cloudEnabled` flag). Everything else branches off that null check, which is
+  what keeps local mode byte-identical in behavior.
+- `app/src/state/useAuth.js` — session state + `signIn`/`signUp`/`signOut`, with Supabase
+  error messages translated to French. In local mode it reports `ready` immediately with no
+  user.
+- `app/src/screens/Auth.jsx` — VOLT-styled login/signup screen, shown only in cloud mode when
+  no session exists. `App.jsx` gates on `auth.cloudEnabled && auth.ready && !auth.user`.
+- **Sync model** (`useVoltApp.js`): the whole persisted state blob (same shape as the
+  `localStorage` one) lives in a single `app_state` row per user (`user_id` PK, `state` jsonb).
+  On login the cloud copy wins if it exists, otherwise the local state seeds the account; a
+  `cloudReady` gate stops the debounced save (1200 ms upsert) from racing the initial fetch.
+  Sign-out calls `actions.resetLocal()` so the next user on the device starts fresh.
+- `supabase/schema.sql` — the one table + RLS policies (each user can only touch their own
+  row). Paste into the Supabase SQL editor once per project.
+- **Honest fresh start** — signup asks for a prénom (stored in Supabase `user_metadata`,
+  used as the display name; falls back to the email prefix for older accounts). A new
+  user starts with a genuinely clean day: no meals pre-checked, no fabricated coach
+  claims ("+2,5 kg au couché", "ton poids baisse de 0,6 kg/sem" → rewritten
+  forward-looking), the chat greeting doesn't invent a week-6 history, "Semaine N/12"
+  is computed from `state.startedAt` (stamped at first seed), the RÉGULARITÉ strip only
+  lights past days recorded in `state.trainedDates` (stamped on exercise validation, never
+  from the planned schedule), Profile shows the real "Membre depuis" date from
+  `user.created_at`, the first weight-log entry is seeded at onboarding completion with
+  the weight the user actually entered, and the calories-burned baseline scales with the
+  declared activity level instead of a flat 380.
+- `api/coach.js` — Vercel serverless function (repo root `api/`, auto-detected by Vercel; not
+  part of the Vite build). Calls the Anthropic API (`claude-opus-4-8`, adaptive thinking) with
+  a French coach system prompt embedding the user's live context (goal, kcal/protein targets,
+  workout + meal progress, sent by the client in the request). Deliberately dependency-free
+  (raw `fetch`, no root `package.json`) so it can't disturb the Vercel build config. Key
+  design point: **every failure path returns non-200**, because the client's `send()` treats
+  any failure as "fall back to canned replies" — the chat can never dead-end, and an
+  unconfigured deployment degrades to exactly the old behavior. The client truncates history
+  to the last 12 turns; the server re-validates and caps message sizes so a hostile client
+  can't inflate the bill.
 
 **Bug caught during this verification** (fixed before shipping): the pantry-matching loop
 compared `matched.length` — where `matched` was an array on the first iteration but had already

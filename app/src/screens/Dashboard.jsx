@@ -39,7 +39,7 @@ export default function Dashboard({ derived, actions }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 6, height: 6, borderRadius: '50%', background: coachColor }} />
           <span style={{ fontFamily: cond, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.6, color: coachColor }}>COACH IA</span>
-          {!d.nudgeActive && <span style={{ fontSize: 11.5, color: '#6E6E76' }}>· plan ajusté lundi</span>}
+          {!d.nudgeActive && <span style={{ fontSize: 11.5, color: '#6E6E76' }}>· plan du jour</span>}
           <div style={{ flex: 1 }} />
           <ChevronRight style={{ color: '#6E6E76' }} />
         </div>
@@ -107,7 +107,7 @@ export default function Dashboard({ derived, actions }) {
           <div style={{ fontFamily: cond, fontWeight: 600, fontSize: 12, letterSpacing: 1, color: '#9A9AA2', background: '#1D1D21', padding: '4px 9px', borderRadius: 8 }}>~50 MIN</div>
         </div>
         <div style={{ fontFamily: cond, fontWeight: 800, fontSize: 29, textTransform: 'uppercase', lineHeight: 1.05, marginTop: 10 }}>Push — Pecs &amp; épaules</div>
-        <div style={{ fontSize: 13, color: '#8E8E96', marginTop: 5 }}>6 exercices · Semaine 6/12 · Intensité RPE 8</div>
+        <div style={{ fontSize: 13, color: '#8E8E96', marginTop: 5 }}>6 exercices · {d.weekLabel} · Intensité RPE 8</div>
         <button
           onClick={actions.goWorkout}
           style={{
@@ -158,7 +158,7 @@ export default function Dashboard({ derived, actions }) {
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <div style={sectionLabel}>RÉGULARITÉ</div>
           <div style={{ flex: 1 }} />
-          <div style={{ fontSize: 11.5, color: '#6E6E76' }}>Semaine 6/12</div>
+          <div style={{ fontSize: 11.5, color: '#6E6E76' }}>{d.weekLabel}</div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
           {d.weekDays.map((day, i) => (

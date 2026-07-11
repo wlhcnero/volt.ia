@@ -9,7 +9,7 @@ export default function Workout({ derived, actions }) {
       <div style={{ fontFamily: cond, fontWeight: 800, fontSize: 32, letterSpacing: 0.5, textTransform: 'uppercase', lineHeight: 1.05, marginTop: 2 }}>
         Pecs, épaules<br />&amp; triceps
       </div>
-      <div style={{ fontSize: 13, color: '#8E8E96', marginTop: 6 }}>6 exercices · ~50 min · Semaine 6/12</div>
+      <div style={{ fontSize: 13, color: '#8E8E96', marginTop: 6 }}>6 exercices · ~50 min · {d.weekLabel}</div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
         <div style={{ flex: 1, height: 4, borderRadius: 99, background: '#1D1D21', overflow: 'hidden' }}>

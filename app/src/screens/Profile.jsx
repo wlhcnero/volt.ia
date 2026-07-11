@@ -1,7 +1,14 @@
 import { cond, sans, screenPad, sectionLabel, card, fadeStyle } from '../styles';
 import { ChevronRight } from '../components/icons';
 
-export default function Profile({ state, derived, actions }) {
+// "Membre depuis mars 2026" from the real account creation date.
+function memberSince(user) {
+  const date = new Date(user.created_at);
+  if (Number.isNaN(date.getTime())) return 'Membre VOLT';
+  return `Membre depuis ${date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`;
+}
+
+export default function Profile({ state, derived, actions, auth, onSignOut }) {
   const d = derived;
   const notifX = d.notif ? 21 : 3;
   const notifKnob = d.notif ? '#0A0A0B' : '#6E6E76';
@@ -13,7 +20,9 @@ export default function Profile({ state, derived, actions }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: cond, fontWeight: 800, fontSize: 30,
         }}>{d.initial}</div>
         <div style={{ fontFamily: cond, fontWeight: 800, fontSize: 27, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 10 }}>{d.userName}</div>
-        <div style={{ fontSize: 12.5, color: '#8E8E96', marginTop: 3 }}>Membre depuis mars 2026 · Semaine 6</div>
+        <div style={{ fontSize: 12.5, color: '#8E8E96', marginTop: 3 }}>
+          {auth?.user ? `${auth.user.email} · ${memberSince(auth.user)}` : `Membre VOLT · ${d.weekLabel}`}
+        </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', marginTop: 22 }}>
@@ -115,6 +124,16 @@ export default function Profile({ state, derived, actions }) {
           <ChevronRight style={{ color: '#55555C' }} />
         </div>
       </div>
+
+      {auth?.user && (
+        <button
+          onClick={onSignOut}
+          style={{
+            width: '100%', height: 48, borderRadius: 14, border: '1px solid #2E2E33', background: 'transparent',
+            color: '#E4E4E9', fontFamily: cond, fontWeight: 700, fontSize: 14, letterSpacing: 1.2, cursor: 'pointer', marginTop: 14,
+          }}
+        >SE DÉCONNECTER</button>
+      )}
 
       <div style={{ textAlign: 'center', marginTop: 20 }}>
         <button
